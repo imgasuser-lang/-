@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Степан</title>
+<style>
+:root{--bg:#070b16;--panel:#111a2e;--panel2:#17233c;--line:#26344f;--text:#e8eef8;--muted:#93a4bd;--accent:#38bdf8;--good:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 70% -10%,#152238 0%,var(--bg) 60%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 18px 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#38bdf8,#818cf8);display:grid;place-items:center;font-size:22px}
+h1{margin:0;font-size:24px}
+.sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;color:var(--muted)}
+.pill b{color:var(--text)}
+.task-card{background:linear-gradient(180deg,var(--panel),#0e1728);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.28);margin-bottom:14px}
+.task-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.target{font-size:30px;font-weight:800;color:var(--accent);margin-top:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer}
+button.primary{background:var(--accent);color:#04263a}
+button.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.ghost:hover{border-color:#3d5377}
+.progress{height:8px;border-radius:99px;background:#0b1424;margin-top:14px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .35s}
+#map{position:relative;height:min(72vh,680px);background:#0a1120;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#map svg{display:block;width:100%;height:100%;cursor:grab}
+#map svg:active{cursor:grabbing}
+.country{fill:#2b3a55;stroke:#0a1120;stroke-width:.45;cursor:pointer;transition:fill .12s}
+.country:hover{fill:#43597c}
+.country.found{fill:#1d7a4a}
+.country.correct{fill:#22c55e!important;stroke:#bbf7d0;stroke-width:.8}
+.country.wrong{fill:#ef4444!important}
+.country.reveal{fill:#38bdf8!important;stroke:#bae6fd;stroke-width:.8}
+.controls{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:6}
+.ctrl{width:42px;height:42px;border-radius:12px;background:rgba(17,26,46,.94);border:1px solid var(--line);color:var(--text);font-size:19px;display:grid;place-items:center}
+.ctrl:hover{border-color:#3d5377}
+.toast{position:absolute;left:50%;bottom:18px;transform:translate(-50%,12px);background:rgba(9,15,28,.96);border:1px solid var(--line);padding:12px 16px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.good{border-color:#22c55e;color:#bbf7d0}
+.toast.bad{border-color:#ef4444;color:#fecaca}
+.legend{position:absolute;left:14px;top:14px;background:rgba(9,15,28,.85);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted);z-index:4}
+.legend div{display:flex;align-items:center;gap:7px;margin:3px 0}
+.dot{width:10px;height:10px;border-radius:3px}
+.party{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(4,9,20,.86);backdrop-filter:blur(4px)}
+.party.show{display:grid}
+.party-inner{text-align:center;max-width:min(90vw,640px)}
+.party-img{max-width:min(80vw,520px);max-height:60vh;border-radius:20px;box-shadow:0 25px 70px rgba(0,0,0,.55);object-fit:contain;background:#0b1220}
+.party-text{margin-top:14px;font-size:26px;font-weight:900;color:#facc15;text-shadow:0 0 24px rgba(250,204,21,.35)}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;border-radius:2px;opacity:.9;animation:fall linear forwards;z-index:99}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+.final{position:absolute;inset:0;background:rgba(5,10,20,.92);display:grid;place-items:center;text-align:center;padding:24px;z-index:30}
+.final .box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;max-width:430px}
+.final h2{margin:0 0 8px}
+.final p{color:var(--muted);margin:0 0 16px}
+.hidden{display:none}
+@media(max-width:640px){.target{font-size:23px}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand"><div class="logo">🌍</div><div><h1>Степан</h1><p class="sub">Найди страну на карте</p></div></div>
+<div class="pills"><div class="pill">Найдено: <b id="found">0</b>/<b id="total">…</b></div><div class="pill">Серия: <b id="streak">0</b> 🔥</div><div class="pill">Ошибки: <b id="miss">0</b></div></div>
+</header>
+<div class="task-card">
+<div class="task-top">
+<div><div class="label">Найди на карте</div><div class="target" id="target">Загрузка карты…</div></div>
+<div class="actions"><button id="hint" class="ghost">💡 Подсказка</button><button id="skip" class="ghost">Пропустить</button><button id="restart" class="ghost">Заново</button></div>
+</div>
+<div class="progress"><i id="bar"></i></div>
+</div>
+<div id="map">
+<div class="legend"><div><span class="dot" style="background:#22c55e"></span> Угадано</div><div><span class="dot" style="background:#38bdf8"></span> Подсказка</div><div><span class="dot" style="background:#ef4444"></span> Ошибка</div></div>
+<div class="controls"><button class="ctrl" id="zin">+</button><button class="ctrl" id="zout">−</button><button class="ctrl" id="zreset">⤾</button></div>
+<div class="toast" id="toast"></div>
+<div class="final hidden" id="final"><div class="box"><h2>Все страны найдены! 🏆</h2><p id="finalText"></p><button id="again" class="primary">Играть снова</button></div></div>
+</div>
+</div>
+<div class="party" id="party"><div class="party-inner"><img id="partyImg" class="party-img" alt="Праздник"><div class="party-text">Степан, молодец! 🎉</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script>
+const names={"004": "Афганистан", "008": "Албания", "012": "Алжир", "020": "Андорра", "024": "Ангола", "028": "Антигуа и Барбуда", "032": "Аргентина", "051": "Армения", "036": "Австралия", "040": "Австрия", "031": "Азербайджан", "044": "Багамы", "048": "Бахрейн", "050": "Бангладеш", "052": "Барбадос", "112": "Беларусь", "056": "Бельгия", "084": "Белиз", "204": "Бенин", "064": "Бутан", "068": "Боливия", "070": "Босния и Герцеговина", "072": "Ботсвана", "076": "Бразилия", "096": "Бруней", "100": "Болгария", "854": "Буркина-Фасо", "108": "Бурунди", "132": "Кабо-Верде", "116": "Камбоджа", "120": "Камерун", "124": "Канада", "140": "ЦАР", "148": "Чад", "152": "Чили", "156": "Китай", "170": "Колумбия", "174": "Комо́ры", "178": "Республика Конго", "180": "ДР Конго", "188": "Коста-Рика", "384": "Кот-д’Ивуар", "191": "Хорватия", "192": "Куба", "196": "Кипр", "203": "Чехия", "208": "Дания", "262": "Джибути", "212": "Доминика", "214": "Доминиканская Республика", "218": "Эквадор", "818": "Египет", "222": "Сальвадор", "226": "Экваториальная Гвинея", "232": "Эритрея", "233": "Эстония", "748": "Эсватини", "231": "Эфиопия", "242": "Фиджи", "246": "Финляндия", "250": "Франция", "266": "Габон", "270": "Гамбия", "268": "Грузия", "276": "Германия", "288": "Гана", "300": "Греция", "308": "Гренада", "320": "Гватемала", "324": "Гвинея", "624": "Гвинея-Бисау", "328": "Гайана", "332": "Гаити", "340": "Гондурас", "348": "Венгрия", "352": "Исландия", "356": "Индия", "360": "Индонезия", "364": "Иран", "368": "Ирак", "372": "Ирландия", "376": "Израиль", "380": "Италия", "388": "Ямайка", "392": "Япония", "400": "Иордания", "398": "Казахстан", "404": "Кения", "296": "Кирибати", "414": "Кувейт", "417": "Кыргызстан", "418": "Лаос", "428": "Латвия", "422": "Ливан", "426": "Лесото", "430": "Либерия", "434": "Ливия", "438": "Лихтенштейн", "440": "Литва", "442": "Люксембург", "450": "Мадагаскар", "454": "Малави", "458": "Малайзия", "462": "Мальдивы", "466": "Мали", "470": "Мальта", "584": "Маршалловы Острова", "478": "Мавритания", "480": "Маврикий", "484": "Мексика", "583": "Микронезия", "498": "Молдова", "492": "Монако", "496": "Монголия", "499": "Черногория", "504": "Марокко", "508": "Мозамбик", "104": "Мьянма", "516": "Намибия", "520": "Науру", "524": "Непал", "528": "Нидерланды", "554": "Новая Зеландия", "558": "Никарагуа", "562": "Нигер", "566": "Нигерия", "408": "КНДР", "807": "Северная Македония", "578": "Норвегия", "512": "Оман", "586": "Пакистан", "585": "Палау", "275": "Палестина", "591": "Панама", "598": "Папуа — Новая Гвинея", "600": "Парагвай", "604": "Перу", "608": "Филиппины", "616": "Польша", "620": "Португалия", "634": "Катар", "642": "Румыния", "643": "Россия", "646": "Руанда", "659": "Сент-Китс и Невис", "662": "Сент-Люсия", "670": "Сент-Винсент и Гренадины", "882": "Самоа", "674": "Сан-Марино", "678": "Сан-Томе и Принсипи", "682": "Саудовская Аравия", "686": "Сенегал", "688": "Сербия", "690": "Сейшелы", "694": "Сьерра-Леоне", "702": "Сингапур", "703": "Словакия", "705": "Словения", "090": "Соломоновы Острова", "706": "Сомали", "710": "ЮАР", "410": "Южная Корея", "728": "Южный Судан", "724": "Испания", "144": "Шри-Ланка", "729": "Судан", "740": "Суринам", "752": "Швеция", "756": "Швейцария", "760": "Сирия", "762": "Таджикистан", "834": "Танзания", "764": "Таиланд", "626": "Восточный Тимор", "768": "Того", "776": "Тонга", "780": "Тринидад и Тобаго", "788": "Тунис", "792": "Турция", "795": "Туркменистан", "798": "Тувалу", "800": "Уганда", "804": "Украина", "784": "ОАЭ", "826": "Великобритания", "840": "США", "858": "Уругвай", "860": "Узбекистан", "548": "Вануату", "336": "Ватикан", "862": "Венесуэла", "704": "Вьетнам", "887": "Йемен", "894": "Замбия", "716": "Зимбабве", "158": "Тайвань"};
+const partyFiles=["celebration.png","celebration.jpg","celebration.jpeg","celebration.gif","party.png","party.jpg","party.gif"];
+let partySrc=null,all=[],queue=[],current=null,found=new Set(),streak=0,misses=0,locked=false,zoomBehavior,svg,g;
+const el=id=>document.getElementById(id);
+function shuffle(a){for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+function findPartyImage(i=0){if(i>=partyFiles.length)return;const img=new Image();img.onload=()=>partySrc=partyFiles[i];img.onerror=()=>findPartyImage(i+1);img.src=partyFiles[i]}
+function celebrate(){const p=el("party");for(let n=0;n<70;n++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=["#38bdf8","#22c55e","#facc15","#f472b6","#a78bfa","#fb923c"][Math.floor(Math.random()*6)];c.style.animationDuration=(1.6+Math.random()*1.4)+"s";c.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}
+if(partySrc){el("partyImg").src=partySrc;el("partyImg").style.display="block"}else el("partyImg").style.display="none";
+p.classList.add("show");setTimeout(()=>p.classList.remove("show"),1700)}
+function toast(text,kind){const t=el("toast");if(!t)return;t.textContent=text;t.className="toast show "+(kind||"");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2600)}
+function update(){el("found").textContent=found.size;el("total").textContent=all.length;el("streak").textContent=streak;el("miss").textContent=misses;el("bar").style.width=(all.length?found.size/all.length*100:0)+"%"}
+function next(){if(!queue.length)queue=shuffle(all.filter(c=>!found.has(c.id)));if(!queue.length){finish();return}
+current=queue.pop();locked=false;el("target").textContent=current.name;d3.selectAll(".country").classed("wrong",false).classed("reveal",false)}
+function countryClick(event,d){if(locked||!current)return;if(d&&d.id===current.id){locked=true;found.add(d.id);streak++;const node=d3.select(this);node.classed("correct",true).classed("found",true);toast("Верно! "+current.name+" 🎉","good");celebrate();update();setTimeout(()=>{node.classed("correct",false);next()},1700)}
+else{misses++;streak=0;const node=d3.select(this);node.classed("wrong",true);toast("Не та страна. Попробуй ещё!","bad");update();setTimeout(()=>node.classed("wrong",false),550)}}
+function hint(){if(!current){toast("Подожди, карта ещё загружается.","bad");return}
+toast("💡 "+current.name+" находится в "+current.hint+". Первая буква: «"+current.name[0]+"».","")}
+function skip(){if(locked||!current)return;locked=true;streak=0;const node=d3.select(current.node);node.classed("reveal",true);toast("Это "+current.name,"bad");update();setTimeout(()=>{node.classed("reveal",false);next()},1300)}
+function finish(){locked=true;el("target").textContent="Победа!";el("final").classList.remove("hidden");el("finalText").textContent="Степан нашёл все "+all.length+" стран. Ошибок: "+misses+"."}
+function reset(){found.clear();queue=shuffle([...all]);streak=0;misses=0;d3.selectAll(".country").classed("found",false).classed("correct",false).classed("wrong",false).classed("reveal",false);el("final").classList.add("hidden");update();next()}
+function zoomTo(k){const c=[500,260];const t=d3.zoomIdentity.translate(c[0],c[1]).scale(k).translate(-c[0],-c[1]);svg.transition().duration(350).call(zoomBehavior.transform,t)}
+el("hint").addEventListener("click",hint);el("skip").addEventListener("click",skip);el("restart").addEventListener("click",reset);el("again").addEventListener("click",reset);
+findPartyImage();
+fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(r=>r.json()).then(world=>{
+const geo=topojson.feature(world,world.objects.countries).features;
+all=geo.filter(f=>names[f.id]).map(f=>({id:f.id,name:names[f.id],node:f,hint:continentHint(f.id)}));
+const w=1000,h=520,projection=d3.geoNaturalEarth1().fitExtent([[10,10],[w-10,h-10]],{type:"Sphere"}),path=d3.geoPath(projection);
+svg=d3.select("#map").insert("svg",":first-child").attr("viewBox","0 0 "+w+" "+h).attr("preserveAspectRatio","xMidYMid meet");
+zoomBehavior=d3.zoom().scaleExtent([1,12]).on("zoom",e=>g.attr("transform",e.transform));
+svg.call(zoomBehavior);
+g=svg.append("g");
+g.append("rect").attr("width",w).attr("height",h).attr("fill","#0a1120");
+g.append("g").selectAll("path").data(geo).join("path").attr("class","country").attr("d",path).on("click",countryClick);
+el("zin").addEventListener("click",()=>zoomTo(Math.min(12,(d3.zoomTransform(svg.node()).k||1)*1.5)));
+el("zout").addEventListener("click",()=>zoomTo(Math.max(1,(d3.zoomTransform(svg.node()).k||1)/1.5)));
+el("zreset").addEventListener("click",()=>svg.transition().duration(350).call(zoomBehavior.transform,d3.zoomIdentity));
+update();reset();
+}).catch(()=>{el("target").textContent="Нужен интернет";toast("Не удалось загрузить карту. Подключись к интернету и обнови страницу.","bad")});
+function continentHint(id){const africa=new Set(["012","024","028","052","204","072","120","132","140","178","180","384","262","818","226","232","748","231","266","270","288","308","324","624","332","430","426","478","450","454","466","584","504","508","516","562","566","646","659","662","670","678","686","690","694","090","706","710","728","144","729","834","768","780","788","800","894","716"]);
+const europe=new Set(["008","020","051","040","031","112","056","070","100","191","196","203","208","233","246","250","268","276","300","348","352","372","380","428","422","438","440","442","470","498","492","499","807","578","616","620","642","643","674","688","703","705","724","752","756","760","804","826","336"]);
+const asia=new Set(["004","048","050","064","096","116","156","196","262","268","356","360","364","368","376","392","398","414","417","418","458","462","484","496","104","524","586","275","634","682","702","410","144","760","762","764","792","795","800","804","784","860","704","887","158"]);
+if(africa.has(id))return "Африке";if(europe.has(id))return "Европе";if(asia.has(id))return "Азии";return "другой части мира"}
+</script>
+</body>
+</html>
